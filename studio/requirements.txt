@@ -1,1 +1,2 @@
-fonttools==4.60.1
+playwright==1.63.0
+pillow

@@ -2,7 +2,7 @@
 
 I'm a fourth-year software engineering student at Çankaya University. I work on machine learning, mostly language and vision models, and on the CUDA code that makes them fast.
 
-**[Open the interactive version](https://esmaesss.github.io/esmaesss/)** to turn the globe and the dial with your pointer.
+**[Open the interactive version](https://esmaesss.github.io/esmaesss/)** 
 
 <a href="https://esmaesss.github.io/esmaesss/"><img src="https://raw.githubusercontent.com/esmaesss/esmaesss/live/panel.webp" width="100%" alt="A turning dial with my current streak, longest streak, commits, contributions over the last year, public repositories and most used languages"></a>
 

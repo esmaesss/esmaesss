@@ -1,0 +1,53 @@
+name: Update the stats panel
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # every hour
+  workflow_dispatch:
+  push:
+    paths: ["studio/panel.py", "studio/kit.py", "studio/stats.py", ".github/workflows/stats.yml"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: stats
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: studio/requirements.txt
+      - run: pip install -r studio/requirements.txt
+      - name: Read the numbers
+        env:
+          LOGIN: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}   # optional: a personal token, to count private work too
+        run: python studio/stats.py /tmp/data.json
+      - name: Draw
+        run: |
+          mkdir -p /tmp/live
+          python studio/panel.py /tmp/data.json /tmp/live/panel.svg
+      - name: Publish to the live branch
+        run: |
+          cp /tmp/data.json /tmp/live/
+          cd /tmp/live
+          git init -q -b live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "Panel for $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live
+      - name: Keep the schedule alive   # GitHub pauses schedules after 60 quiet days
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/stats.yml/enable"
